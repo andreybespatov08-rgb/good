@@ -22,12 +22,7 @@
   .sum-btn:hover { background: var(--acc); color: #fff; }
   .grid { flex: 1; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-content: start; }
 
-  .sticker {
-    aspect-ratio: 1/1; background: linear-gradient(160deg, #191426 0%, #130f1d 100%);
-    border: 1px solid var(--brd); border-radius: 22px; padding: 15px;
-    display: flex; flex-direction: column; gap: 8px; cursor: pointer; overflow: hidden;
-    transition: 0.28s cubic-bezier(0.22,1,0.36,1);
-  }
+  .sticker { aspect-ratio: 1/1; background: linear-gradient(160deg, #191426 0%, #130f1d 100%); border: 1px solid var(--brd); border-radius: 22px; padding: 15px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; overflow: hidden; transition: 0.28s cubic-bezier(0.22,1,0.36,1); }
   .sticker:hover { transform: translateY(-3px) scale(1.015); background: var(--hover); border-color: #5b468c; }
   .s-date { font-size: 11.5px; font-weight: 600; color: #c4b5fd; background: rgba(124,58,237,0.2); padding: 4px 10px; border-radius: 9px; align-self: flex-start; }
   .s-title { font-size: 15px; font-weight: 700; line-height: 1.25; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -70,25 +65,15 @@
   .sum-box { width: 100%; max-width: 720px; flex: 1; padding: 10px 20px 30px; overflow-y: auto; user-select: text; }
   .sum-card { background: var(--panel); border: 1px solid var(--brd); border-radius: 22px; padding: 20px; font-size: 15px; line-height: 1.7; margin-bottom: 14px; white-space: pre-wrap; }
 
-  .mob-nav { display: none; }
-  .mob-sum { display: none; }
-
+  .mob-nav, .mob-sum { display: none; }
   @media (max-width: 768px) {
     .app { flex-direction: column; padding: 8px 8px 68px 8px; gap: 0; }
     .side, .chat { width: 100%; height: 100%; border-radius: 22px; }
     .side.m-hide, .chat.m-hide { display: none; }
     .msg { max-width: 88%; }
     .mob-sum { display: inline-block; }
-    .mob-nav {
-      display: flex; position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
-      background: #0e0b14; border-top: 1px solid var(--brd); z-index: 30;
-      justify-content: space-around; align-items: center; padding: 0 6px;
-    }
-    .m-btn {
-      flex: 1; background: none; border: none; color: var(--mut);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 600; padding: 6px 0; border-radius: 12px; cursor: pointer;
-    }
+    .mob-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: #0e0b14; border-top: 1px solid var(--brd); z-index: 30; justify-content: space-around; align-items: center; padding: 0 6px; }
+    .m-btn { flex: 1; background: none; border: none; color: var(--mut); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; padding: 6px 0; border-radius: 12px; cursor: pointer; }
     .m-btn span { font-size: 18px; }
     .m-btn.active { color: #c4b5fd; background: rgba(124,58,237,0.16); }
   }
@@ -125,7 +110,7 @@
       <span>AI Дневник • ассистент</span>
       <button class="sum-btn mob-sum" onclick="openSum()">Итоги дня</button>
     </div>
-    <div class="msgs" id="msgs"><div class="msg bot">Привет! Закинь голосовую запись — я узнаю голоса, разделю реплики и создам стикеры. Все стикеры и итоги дня доступны и с телефона.</div></div>
+    <div class="msgs" id="msgs"><div class="msg bot">Привет! Закинь голосовую запись — я узнаю голоса, разделю реплики и создам стикеры.</div></div>
     <div class="c-in">
       <input id="cIn" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter') send()">
       <button id="sBtn" onclick="send()">➤</button>
@@ -176,19 +161,12 @@
     btn.classList.add('active');
     const side = document.getElementById('sidePanel'), chat = document.getElementById('chatPanel');
     if (mode === 'chat') { chat.classList.remove('m-hide'); side.classList.add('m-hide'); }
-    else {
-      side.classList.remove('m-hide'); chat.classList.add('m-hide');
-      const topTab = document.getElementById('t_' + mode);
-      if (topTab) sw(mode, topTab);
-    }
+    else { side.classList.remove('m-hide'); chat.classList.add('m-hide'); const topTab = document.getElementById('t_' + mode); if (topTab) sw(mode, topTab); }
   }
 
   async function decryptPayload(b64Str, key) {
-    const enc = new TextEncoder();
-    const hashBuf = await crypto.subtle.digest('SHA-256', enc.encode(key));
-    const kBytes = new Uint8Array(hashBuf);
-    const bin = atob(b64Str.trim());
-    const out = new Uint8Array(bin.length);
+    const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+    const kBytes = new Uint8Array(hashBuf), bin = atob(b64Str.trim()), out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) ^ kBytes[i % kBytes.length];
     return JSON.parse(new TextDecoder().decode(out));
   }
@@ -268,35 +246,22 @@
   function render() {
     const g = document.getElementById('grid');
     if (tab === 'voices') {
-      if (!voices.length) { g.innerHTML = '<div style="grid-column:span 2;color:var(--mut);font-size:13px">Голосов пока нет (доступно на домашнем ПК).</div>'; return; }
-      g.innerHTML = voices.map(v => `
-        <div class="voice-card">
-          <div style="font-size:12px;color:#a78bfa;font-weight:600">Имя: ${esc(v.name)}</div>
-          <audio controls src="/samples/${esc(v.sample)}"></audio>
-          <div class="voice-row">
-            <input id="v_${esc(v.id)}" placeholder="Впишите имя">
-            <button onclick="saveVoice('${esc(v.id)}')">Сохранить</button>
-          </div>
-        </div>
-      `).join('');
+      if (!voices.length) { g.innerHTML = '<div style="grid-column:span 2;color:var(--mut);font-size:13px">Голосов пока нет.</div>'; return; }
+      g.innerHTML = voices.map(v => `<div class="voice-card"><div style="font-size:12px;color:#a78bfa;font-weight:600">Имя: ${esc(v.name)}</div><audio controls src="/samples/${esc(v.sample)}"></audio><div class="voice-row"><input id="v_${esc(v.id)}" placeholder="Впишите имя"><button onclick="saveVoice('${esc(v.id)}')">Сохранить</button></div></div>`).join('');
       return;
     }
     const arr = tab === 'logs' ? logs : (mem[tab] || []);
     if (!arr.length) { g.innerHTML = '<div style="grid-column:span 2;color:var(--mut);font-size:13px">Пока пусто</div>'; return; }
-    g.innerHTML = arr.map((it, i) => {
-      const p = parse(it);
-      return `<div class="sticker" onclick="openMod(${i})"><div class="s-date">${esc(p.d)}</div><div class="s-title">${esc(p.t)}</div><div class="s-prev">${esc(p.prev)}</div></div>`;
-    }).join('');
+    g.innerHTML = arr.map((it, i) => { const p = parse(it); return `<div class="sticker" onclick="openMod(${i})"><div class="s-date">${esc(p.d)}</div><div class="s-title">${esc(p.t)}</div><div class="s-prev">${esc(p.prev)}</div></div>`; }).join('');
   }
 
   async function saveVoice(id) {
-    const name = document.getElementById('v_' + id).value.trim();
-    if (!name) return;
+    const name = document.getElementById('v_' + id).value.trim(); if (!name) return;
     await fetch('/api/voices/rename', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id, name}) });
     lastHash = ''; load();
   }
 
-  function openMod(i) {
+   function openMod(i) {
     const arr = tab === 'logs' ? logs : mem[tab], p = parse(arr[i]);
     document.getElementById('mDate').textContent = p.d;
     document.getElementById('mTitle').textContent = p.t;
@@ -316,13 +281,17 @@
     delBtn.onclick = async () => { await fetch('/api/memory/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({type:tab, index:i}) }); closeMod(); lastHash = ''; load(); };
     document.getElementById('mod').classList.add('open');
   }
+
   function closeMod() { document.getElementById('mod').classList.remove('open'); }
   function openSum() { document.getElementById('app').classList.add('hide'); ov.classList.add('active'); }
   function closeSum() { ov.style.transform = ''; ov.classList.remove('active'); document.getElementById('app').classList.remove('hide'); }
 
-  ov.addEventListener('touchstart', e => { if (document.getElementById('sumList').scrollTop <= 0) { sY = e.touches[0].clientY; drag = true; ov.style.transition = 'none'; } });
-  ov.addEventListener('touchmove', e => { if (drag && e.touches[0].clientY - sY > 0) ov.style.transform = `translateY(${e.touches[0].clientY - sY}px)`; });
-  ov.addEventListener('touchend', e => { if (!drag) return; drag = false; ov.style.transition = ''; e.changedTouches[0].clientY - sY > 100 ? closeSum() : ov.style.transform = ''; });
+  ov.addEventListener('touchstart', e => { if (document.getElementById('sumList').scrollTop <= 0) { sY = e.touches.clientY; drag = true; ov.style.transition = 'none'; } });
+  ov.addEventListener('touchmove', e => { if (drag && e.touches.clientY - sY > 0) ov.style.transform = `translateY(${e.touches.clientY - sY}px)`; });
+  ov.addEventListener('touchend', e => { if (!drag) return; drag = false; ov.style.transition = ''; e.changedTouches.clientY - sY > 100 ? closeSum() : ov.style.transform = ''; });
+  ov.addEventListener('mousedown', e => { if (!e.target.closest('.sum-card') && !e.target.closest('button')) { sY = e.clientY; drag = true; ov.style.transition = 'none'; } });
+  window.addEventListener('mousemove', e => { if (drag && e.clientY - sY > 0) ov.style.transform = `translateY(${e.clientY - sY}px)`; });
+  window.addEventListener('mouseup', e => { if (!drag) return; drag = false; ov.style.transition = ''; e.clientY - sY > 100 ? closeSum() : ov.style.transform = ''; });
 
   async function addM() {
     const v = document.getElementById('mIn').value.trim(); if (!v) return;
@@ -350,4 +319,3 @@
 </script>
 </body>
 </html>
-
