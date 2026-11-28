@@ -185,12 +185,17 @@
   }
 
   async function load() {
+    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     let newMem, newLogs, newVoices = [];
-    try {
-      newMem = await (await fetch('/api/memory')).json();
-      newLogs = await (await fetch('/api/logs')).json();
-      newVoices = await (await fetch('/api/voices')).json();
-    } catch (e) {
+
+    if (isLocal) {
+      document.getElementById('lockScreen').style.display = 'none';
+      try {
+        newMem = await (await fetch('/api/memory')).json();
+        newLogs = await (await fetch('/api/logs')).json();
+        newVoices = await (await fetch('/api/voices')).json();
+      } catch (e) { return; }
+    } else {
       const savedKey = localStorage.getItem('diary_key');
       if (!savedKey) { document.getElementById('lockScreen').style.display = 'flex'; return; }
       try {
@@ -206,6 +211,7 @@
         return;
       }
     }
+
     const hash = JSON.stringify(newMem) + JSON.stringify(newLogs) + JSON.stringify(newVoices);
     if (hash === lastHash) return;
     lastHash = hash;
