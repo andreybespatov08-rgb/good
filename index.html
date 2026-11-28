@@ -164,9 +164,15 @@
     else { side.classList.remove('m-hide'); chat.classList.add('m-hide'); const topTab = document.getElementById('t_' + mode); if (topTab) sw(mode, topTab); }
   }
 
-  async function decryptPayload(b64Str, key) {
+    async function decryptPayload(b64Str, key) {
     const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
-    const kBytes = new Uint8Array(hashBuf), bin = atob(b64Str.trim()), out = new Uint8Array(bin.length);
+    const kBytes = new Uint8Array(hashBuf);
+    let cleanB64 = b64Str.trim().replace(/\s+/g, '');
+    let bin = atob(cleanB64);
+    if (/^[A-Za-z0-9+/=]+$/.test(bin) && bin.length > 20) {
+      try { bin = atob(bin); } catch (e) {}
+    }
+    const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) ^ kBytes[i % kBytes.length];
     return JSON.parse(new TextDecoder().decode(out));
   }
